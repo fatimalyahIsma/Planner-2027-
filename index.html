@@ -1,0 +1,1134 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULTIMATE GIRL PLANNER 2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: '#F7E8EC',
+            blushDeep: '#D98FA3',
+            cream: '#FAF5F0',
+            gold: '#C9A96E',
+            goldLight: '#E8D8B9',
+            cocoa: '#443538',
+            cocoaLight: '#7E6B6F',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(68, 53, 56, 0.08)',
+            card: '0 4px 20px -4px rgba(201, 169, 110, 0.12), 0 2px 8px -2px rgba(68, 53, 56, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF5F0;
+      color: #443538;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-image: radial-gradient(#F0D8DF 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF5F0; }
+    ::-webkit-scrollbar-thumb { background: #E3C2CC; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C9A96E; }
+
+    /* Smooth Tab Transitions */
+    .tab-pane {
+      display: none;
+      animation: fadeSlide 0.3s ease-out;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Coquette Checkbox */
+    .coq-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid #C9A96E;
+      border-radius: 6px;
+      background-color: #FFFFFF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .coq-check:checked {
+      background-color: #D98FA3;
+      border-color: #D98FA3;
+    }
+    .coq-check:checked::after {
+      content: '✓';
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Navigation active */
+    .nav-btn.active {
+      background: linear-gradient(135deg, #F7E8EC 0%, #FFFFFF 100%);
+      color: #443538;
+      border-color: #E8D8B9;
+      box-shadow: 0 4px 12px -4px rgba(217, 143, 163, 0.25);
+      font-weight: 600;
+    }
+
+    .tasbih-circle:active { transform: scale(0.96); }
+    #toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast Notification (sans alert/confirm) -->
+  <div id="toast" class="fixed top-4 right-4 z-50 pointer-events-none opacity-0 -translate-y-3 bg-cocoa text-cream px-5 py-3 rounded-2xl shadow-soft text-xs font-medium flex items-center gap-2 border border-gold/40">
+    <span class="text-gold">✦</span>
+    <span id="toast-msg">Sauvegardé avec succès</span>
+  </div>
+
+  <!-- Modal de confirmation pour Réinitialisation -->
+  <div id="reset-modal" class="fixed inset-0 z-50 bg-cocoa/40 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-soft border border-goldLight text-center">
+      <div class="text-3xl mb-2">✧</div>
+      <h3 class="font-serif text-xl font-semibold text-cocoa mb-2">Réinitialiser le planner ?</h3>
+      <p class="text-xs text-cocoaLight mb-5 leading-relaxed">Toutes vos données enregistrées localement seront effacées. Pensez à exporter une sauvegarde JSON avant.</p>
+      <div class="flex gap-2 justify-center">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-cream text-cocoa text-xs font-medium border border-blush">Annuler</button>
+        <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl bg-blushDeep text-white text-xs font-medium hover:bg-cocoa transition-colors">Oui, réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col lg:flex-row min-h-screen">
+
+    <!-- SIDEBAR (Desktop) / TOP BAR (Mobile & Tablet) -->
+    <aside class="lg:w-64 lg:min-h-screen lg:sticky lg:top-0 bg-white/95 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-goldLight/60 z-40 flex flex-col">
+      <!-- Brand Header -->
+      <div class="p-4 lg:p-6 text-center border-b border-blush flex lg:flex-col items-center justify-between lg:justify-center gap-2">
+        <div class="flex items-center lg:flex-col gap-2">
+          <!-- Petit Nœud SVG Coquette -->
+          <svg class="w-8 h-5 lg:w-10 lg:h-6 text-blushDeep" viewBox="0 0 64 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 18C26 8 10 4 8 14C6 22 20 26 32 18Z" fill="#F7E8EC"/>
+            <path d="M32 18C38 8 54 4 56 14C58 22 44 26 32 18Z" fill="#F7E8EC"/>
+            <path d="M30 20L22 33"/>
+            <path d="M34 20L42 33"/>
+            <circle cx="32" cy="18" r="3" fill="#C9A96E" stroke="#C9A96E"/>
+          </svg>
+          <div class="text-left lg:text-center">
+            <h1 class="font-serif text-base lg:text-lg font-semibold text-cocoa leading-tight tracking-wide">
+              ULTIMATE GIRL <span class="text-gold italic font-normal">2027</span>
+            </h1>
+            <p class="hidden lg:block text-[10px] uppercase tracking-[0.22em] text-gold font-semibold mt-0.5">Coquette • Clean Girl</p>
+          </div>
+        </div>
+        <!-- Actions rapides mobiles -->
+        <div class="flex lg:hidden items-center gap-1.5">
+          <button onclick="exportBackup()" title="Exporter JSON" class="p-2 rounded-xl bg-cream border border-blush text-xs text-cocoa">💾</button>
+          <button onclick="openResetModal()" title="Réinitialiser" class="p-2 rounded-xl bg-cream border border-blush text-xs text-cocoa">↺</button>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="main-nav" class="flex lg:flex-col gap-1.5 p-2.5 lg:p-4 overflow-x-auto lg:overflow-y-auto flex-1">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>✨</span> <span>Accueil 2027</span>
+        </button>
+        <button onclick="switchTab('spiritual')" data-tab="spiritual" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>🌙</span> <span>Islam & Spiritualité</span>
+        </button>
+        <button onclick="switchTab('glowup')" data-tab="glowup" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>🎀</span> <span>Glow Up & Self-Care</span>
+        </button>
+        <button onclick="switchTab('finances')" data-tab="finances" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>💎</span> <span>Finances & Épargne</span>
+        </button>
+        <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>💌</span> <span>Notes, Humeurs & Envies</span>
+        </button>
+        <button onclick="switchTab('kids')" data-tab="kids" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>🧸</span> <span>Espace Enfants</span>
+        </button>
+        <button onclick="switchTab('cycle')" data-tab="cycle" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>🌸</span> <span>Calendrier Menstrues</span>
+        </button>
+        <button onclick="switchTab('ramadan')" data-tab="ramadan" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>🕌</span> <span>Ramadan 2027</span>
+        </button>
+        <button onclick="switchTab('meals')" data-tab="meals" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs lg:text-sm text-cocoaLight border border-transparent hover:bg-cream whitespace-nowrap transition-all">
+          <span>🥗</span> <span>Planning des Repas</span>
+        </button>
+      </nav>
+
+      <!-- Desktop Footer Actions -->
+      <div class="hidden lg:flex flex-col gap-2 p-4 border-t border-blush">
+        <button onclick="exportBackup()" class="w-full py-2 px-3 rounded-xl bg-cream hover:bg-blush border border-goldLight/60 text-xs font-medium text-cocoa transition-colors flex items-center justify-center gap-1.5">
+          <span>💾</span> Exporter sauvegarde JSON
+        </button>
+        <button onclick="openResetModal()" class="w-full py-2 px-3 rounded-xl text-[11px] text-cocoaLight hover:text-blushDeep transition-colors">
+          ↺ Réinitialiser les données
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto space-y-6 pb-16">
+
+      <!-- ===================================== -->
+      <!-- 1. ACCUEIL / DASHBOARD 2027           -->
+      <!-- ===================================== -->
+      <section id="tab-dashboard" class="tab-pane active space-y-6">
+        <div class="bg-gradient-to-br from-blush via-white to-cream rounded-3xl p-6 md:p-8 shadow-card border border-goldLight/60 relative overflow-hidden">
+          <span class="text-[11px] uppercase tracking-[0.22em] text-gold font-semibold">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-cocoa mt-1">Bonjour, belle âme ✨</h2>
+          <p id="today-date" class="text-xs sm:text-sm text-cocoaLight capitalize mt-1"></p>
+          <p id="daily-quote" class="font-serif italic text-sm sm:text-base text-cocoa/90 mt-4 pt-4 border-t border-goldLight/50 max-w-2xl"></p>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-3xl p-5 shadow-card border border-blush flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-cocoaLight font-medium">Prières du jour</p>
+              <p class="font-serif text-2xl font-semibold text-cocoa mt-1"><span id="kpi-prayers">0</span><span class="text-base text-gold font-normal"> / 5</span></p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-blush flex items-center justify-center text-xl">🕌</div>
+          </div>
+          <div class="bg-white rounded-3xl p-5 shadow-card border border-blush flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-cocoaLight font-medium">Régularité projets</p>
+              <p class="font-serif text-2xl font-semibold text-cocoa mt-1"><span id="kpi-habits">0</span><span class="text-base text-gold font-normal"> %</span></p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-blush flex items-center justify-center text-xl">🌟</div>
+          </div>
+          <div class="bg-white rounded-3xl p-5 shadow-card border border-blush flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-cocoaLight font-medium">Épargne 2027</p>
+              <p class="font-serif text-2xl font-semibold text-cocoa mt-1"><span id="kpi-savings">0</span><span class="text-base text-gold font-normal"> €</span></p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-blush flex items-center justify-center text-xl">💎</div>
+          </div>
+        </div>
+
+        <!-- Mes 3 priorités du jour -->
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/50">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif text-xl font-semibold text-cocoa flex items-center gap-2"><span class="text-gold">✦</span> Mes 3 priorités du jour</h3>
+            <span class="text-[11px] bg-blush text-blushDeep px-3 py-1 rounded-full font-semibold">Focus</span>
+          </div>
+          <div id="priorities-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Rendez-vous & Sorties -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+            <h3 class="font-serif text-lg font-semibold text-cocoa mb-4 flex items-center gap-2"><span>📅</span> Mes rendez-vous importants</h3>
+            <form onsubmit="addRdv(event)" class="space-y-2.5 mb-4">
+              <input id="rdv-title" type="text" required placeholder="Ex: Médecin, coiffeuse..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+              <div class="flex gap-2">
+                <input id="rdv-date" type="date" required class="flex-1 px-3 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+                <input id="rdv-time" type="time" required class="w-24 px-2 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-cocoa text-white text-xs font-medium hover:bg-blushDeep transition-colors">+</button>
+              </div>
+            </form>
+            <ul id="rdv-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></ul>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+            <h3 class="font-serif text-lg font-semibold text-cocoa mb-4 flex items-center gap-2"><span>🎀</span> Mes sorties & événements</h3>
+            <form onsubmit="addEvent(event)" class="space-y-2.5 mb-4">
+              <input id="ev-title" type="text" required placeholder="Ex: Brunch, mariage, sortie..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+              <div class="flex gap-2">
+                <input id="ev-date" type="date" required class="flex-1 px-3 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-blushDeep text-white text-xs font-medium hover:bg-cocoa transition-colors">+ Ajouter</button>
+              </div>
+            </form>
+            <ul id="ev-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 2. ISLAM & SPIRITUALITÉ               -->
+      <!-- ===================================== -->
+      <section id="tab-spiritual" class="tab-pane space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Prières -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/60">
+            <h2 class="font-serif text-xl font-semibold text-cocoa mb-4 flex items-center gap-2"><span>🕌</span> Suivi des Prières</h2>
+            <p class="text-[11px] uppercase tracking-wider text-cocoaLight font-semibold mb-2">Prières obligatoires (Fard)</p>
+            <div id="fard-list" class="space-y-2 mb-5"></div>
+            <p class="text-[11px] uppercase tracking-wider text-cocoaLight font-semibold mb-2">Prières surérogatoires (Sunnah)</p>
+            <div id="sunnah-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Tasbih -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/60 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-serif text-xl font-semibold text-cocoa flex items-center gap-2"><span>📿</span> Tasbih / Dhikr</h2>
+                <div class="flex bg-cream p-1 rounded-xl border border-blush text-xs">
+                  <button onclick="setTasbihGoal(33)" id="tg-33" class="px-2.5 py-1 rounded-lg font-semibold bg-blush text-cocoa">33</button>
+                  <button onclick="setTasbihGoal(100)" id="tg-100" class="px-2.5 py-1 rounded-lg font-semibold text-cocoaLight">100</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-4" id="dhikr-pills"></div>
+            </div>
+            <div class="flex flex-col items-center my-2">
+              <button onclick="incTasbih()" class="tasbih-circle w-36 h-36 rounded-full bg-gradient-to-br from-blush via-white to-cream border-4 border-gold/70 shadow-card flex flex-col items-center justify-center cursor-pointer transition-transform hover:border-blushDeep">
+                <span id="tasbih-count" class="font-serif text-4xl font-semibold text-cocoa">0</span>
+                <span class="text-[11px] text-cocoaLight mt-1">/ <span id="tasbih-goal">33</span></span>
+              </button>
+              <p id="tasbih-label" class="font-serif italic text-blushDeep text-sm mt-3"></p>
+              <button onclick="resetTasbih()" class="mt-1 text-xs text-cocoaLight underline hover:text-cocoa">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Coran -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+            <h2 class="font-serif text-xl font-semibold text-cocoa mb-4 flex items-center gap-2"><span>📖</span> Lecture du Coran</h2>
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-[11px] text-cocoaLight font-medium">Sourate</label>
+                  <input id="q-surah" oninput="saveQuran()" type="text" class="w-full mt-1 px-3 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+                </div>
+                <div>
+                  <label class="text-[11px] text-cocoaLight font-medium">Juz</label>
+                  <input id="q-juz" oninput="saveQuran()" type="number" min="1" max="30" class="w-full mt-1 px-3 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-cocoaLight mb-1">
+                  <span>Page actuelle (sur 604)</span>
+                  <span id="q-pct" class="font-semibold text-gold">0%</span>
+                </div>
+                <input id="q-page" oninput="saveQuran()" type="number" min="1" max="604" class="w-full px-3 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold mb-2">
+                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-blush">
+                  <div id="q-bar" class="h-full bg-gradient-to-r from-blushDeep to-gold rounded-full transition-all" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bon comportement & Gratitude -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+            <h2 class="font-serif text-xl font-semibold text-cocoa mb-4 flex items-center gap-2"><span>🤍</span> Bon comportement & Glow Up spirituel</h2>
+            <div class="space-y-3">
+              <div>
+                <label class="text-[11px] text-cocoaLight font-medium">Objectif du jour (Akhlaq / Adab)</label>
+                <input id="sp-goal" oninput="saveSpiritualNotes()" type="text" placeholder="Ex: Garder le silence face à la colère, sourire..." class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+              </div>
+              <div>
+                <label class="text-[11px] text-cocoaLight font-medium">Gratitude (Alhamdulillah pour...)</label>
+                <textarea id="sp-gratitude" oninput="saveSpiritualNotes()" rows="3" placeholder="Écris 3 bienfaits d'aujourd'hui..." class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold resize-none"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 3. GLOW UP & SELF-CARE                -->
+      <!-- ===================================== -->
+      <section id="tab-glowup" class="tab-pane space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/60">
+            <h2 class="font-serif text-xl font-semibold text-cocoa mb-4 flex items-center gap-2"><span>✨</span> Routine Self-Care</h2>
+            <p class="text-[11px] uppercase tracking-wider text-cocoaLight font-semibold mb-2">Matin</p>
+            <div id="routine-am" class="space-y-2 mb-4"></div>
+            <p class="text-[11px] uppercase tracking-wider text-cocoaLight font-semibold mb-2">Soir</p>
+            <div id="routine-pm" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush space-y-4">
+            <h2 class="font-serif text-xl font-semibold text-cocoa flex items-center gap-2"><span>🧴</span> Prendre soin de moi</h2>
+            <div class="bg-cream p-4 rounded-2xl border border-blush">
+              <div class="flex justify-between items-center mb-2 text-xs">
+                <span class="font-semibold text-cocoa">Hydratation (2L)</span>
+                <span id="water-label" class="text-blushDeep font-semibold">0 / 8</span>
+              </div>
+              <div id="water-grid" class="grid grid-cols-8 gap-1.5"></div>
+            </div>
+            <div id="care-pillars" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Tracker Hebdomadaire -->
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/50">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="font-serif text-xl font-semibold text-cocoa flex items-center gap-2"><span>🌟</span> Régularité dans mes projets</h2>
+            <form onsubmit="addHabit(event)" class="flex gap-2">
+              <input id="habit-in" type="text" required placeholder="Nouvelle habitude..." class="px-3 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold w-44">
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-cocoa text-white text-xs font-medium hover:bg-blushDeep">+</button>
+            </form>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left min-w-[520px]">
+              <thead>
+                <tr class="text-[11px] uppercase text-cocoaLight border-b border-blush">
+                  <th class="py-2 pr-4">Habitude / Projet</th>
+                  <th class="py-2 px-1 text-center w-9">L</th><th class="py-2 px-1 text-center w-9">M</th>
+                  <th class="py-2 px-1 text-center w-9">M</th><th class="py-2 px-1 text-center w-9">J</th>
+                  <th class="py-2 px-1 text-center w-9">V</th><th class="py-2 px-1 text-center w-9">S</th>
+                  <th class="py-2 px-1 text-center w-9">D</th><th class="py-2 w-8"></th>
+                </tr>
+              </thead>
+              <tbody id="habits-body" class="divide-y divide-blush/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 4. FINANCES & ÉPARGNE                 -->
+      <!-- ===================================== -->
+      <section id="tab-finances" class="tab-pane space-y-6">
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/60">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="font-serif text-xl font-semibold text-cocoa flex items-center gap-2"><span>💎</span> Objectifs Financiers 2027</h2>
+            <form onsubmit="addGoal(event)" class="flex gap-2">
+              <input id="g-title" type="text" required placeholder="Objectif (ex: Omra)" class="px-3 py-2 rounded-xl bg-cream border border-blush text-xs w-36 focus:outline-none focus:border-gold">
+              <input id="g-target" type="number" min="1" required placeholder="€" class="px-3 py-2 rounded-xl bg-cream border border-blush text-xs w-20 focus:outline-none focus:border-gold">
+              <button type="submit" class="px-3 py-2 rounded-xl bg-cocoa text-white text-xs font-medium hover:bg-blushDeep">+</button>
+            </form>
+          </div>
+          <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <h2 class="font-serif text-xl font-semibold text-cocoa flex items-center gap-2"><span>💳</span> Revenus, Dépenses & Épargne</h2>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-xl bg-cream border border-blush">Entrées: <strong id="fin-in" class="text-emerald-700">0€</strong></span>
+              <span class="px-3 py-1 rounded-xl bg-cream border border-blush">Dépenses: <strong id="fin-out" class="text-rose-700">0€</strong></span>
+              <span class="px-3 py-1 rounded-xl bg-blush border border-gold/50">Solde: <strong id="fin-bal">0€</strong></span>
+            </div>
+          </div>
+          <form onsubmit="addTx(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4">
+            <input id="tx-label" type="text" required placeholder="Libellé (ex: Salaire, Courses, Sadaqa)" class="sm:col-span-5 px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+            <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="Montant €" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+            <select id="tx-type" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+              <option value="income">Entrée</option>
+              <option value="expense">Dépense</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-blushDeep text-white text-xs font-medium hover:bg-cocoa">Ajouter</button>
+          </form>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <tbody id="tx-body" class="divide-y divide-blush"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 5. NOTES, HUMEURS & ENVIES            -->
+      <!-- ===================================== -->
+      <section id="tab-notes" class="tab-pane space-y-6">
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/60">
+          <h2 class="font-serif text-xl font-semibold text-cocoa mb-3 flex items-center gap-2"><span>🌷</span> Mood Tracker du Jour</h2>
+          <p class="text-xs text-cocoaLight mb-3">Comment te sens-tu aujourd'hui ?</p>
+          <div id="mood-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Journal d'états d'âme -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush flex flex-col">
+            <h2 class="font-serif text-lg font-semibold text-cocoa mb-2 flex items-center gap-2"><span>💌</span> Journal d'états d'âme & pensées</h2>
+            <p class="text-[11px] text-cocoaLight mb-3">Exprime tes pensées en toute douceur (sauvegarde auto).</p>
+            <textarea id="journal-text" oninput="saveNotes()" rows="7" placeholder="Aujourd'hui j'ai envie de..., je ressens..." class="w-full flex-1 p-4 rounded-2xl bg-cream border border-blush text-xs leading-relaxed focus:outline-none focus:border-gold resize-none"></textarea>
+          </div>
+
+          <!-- Bloc-notes rapide -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush flex flex-col">
+            <h2 class="font-serif text-lg font-semibold text-cocoa mb-2 flex items-center gap-2"><span>📝</span> Bloc-notes rapide (RDV & rappels)</h2>
+            <p class="text-[11px] text-cocoaLight mb-3">Idées rapides, numéros, rendez-vous à poser...</p>
+            <textarea id="quick-notes" oninput="saveNotes()" rows="7" placeholder="- Prendre rdv chez...&#10;- Appeler..." class="w-full flex-1 p-4 rounded-2xl bg-cream border border-blush text-xs leading-relaxed focus:outline-none focus:border-gold resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Mes envies & Wish-list -->
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/50">
+          <h2 class="font-serif text-xl font-semibold text-cocoa mb-4 flex items-center gap-2"><span>🛍️</span> Mes envies & ce que je souhaite (Wish-list)</h2>
+          <form onsubmit="addWish(event)" class="flex gap-2 mb-4">
+            <input id="wish-in" type="text" required placeholder="Une envie, un projet, un achat..." class="flex-1 px-4 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-blushDeep text-white text-xs font-medium hover:bg-cocoa">+ Ajouter</button>
+          </form>
+          <ul id="wish-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></ul>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 6. ESPACE ENFANTS                     -->
+      <!-- ===================================== -->
+      <section id="tab-kids" class="tab-pane space-y-6">
+        <!-- Profils Enfants -->
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/60">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <h2 class="font-serif text-xl font-semibold text-cocoa flex items-center gap-2"><span>🧸</span> Mes Enfants</h2>
+            <form onsubmit="addKid(event)" class="flex gap-2">
+              <input id="kid-name" type="text" required placeholder="Prénom de l'enfant..." class="px-3.5 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold w-44">
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-cocoa text-white text-xs font-medium hover:bg-blushDeep">+ Ajouter</button>
+            </form>
+          </div>
+          <div id="kids-pills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Rendez-vous Enfants -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+            <h3 class="font-serif text-lg font-semibold text-cocoa mb-4 flex items-center gap-2"><span>📅</span> Rendez-vous (école, médecin, activités)</h3>
+            <form onsubmit="addKidRdv(event)" class="space-y-2.5 mb-4">
+              <div class="flex gap-2">
+                <select id="kr-kid" class="w-1/3 px-2.5 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold"></select>
+                <input id="kr-title" type="text" required placeholder="Motif..." class="flex-1 px-3 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+              </div>
+              <div class="flex gap-2">
+                <input id="kr-date" type="date" required class="flex-1 px-3 py-2 rounded-xl bg-cream border border-blush text-xs">
+                <input id="kr-time" type="time" required class="w-24 px-2 py-2 rounded-xl bg-cream border border-blush text-xs">
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-blushDeep text-white text-xs font-medium">+</button>
+              </div>
+            </form>
+            <ul id="kid-rdv-list" class="space-y-2"></ul>
+          </div>
+
+          <!-- Projets & Tâches Enfants -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+            <h3 class="font-serif text-lg font-semibold text-cocoa mb-4 flex items-center gap-2"><span>🎒</span> Projets, devoirs & achats</h3>
+            <form onsubmit="addKidTask(event)" class="flex gap-2 mb-4">
+              <select id="kt-kid" class="w-28 px-2.5 py-2 rounded-xl bg-cream border border-blush text-xs"></select>
+              <input id="kt-title" type="text" required placeholder="Tâche / achat..." class="flex-1 px-3 py-2 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-cocoa text-white text-xs font-medium">+</button>
+            </form>
+            <ul id="kid-task-list" class="space-y-2"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 7. CALENDRIER DES MENSTRUES           -->
+      <!-- ===================================== -->
+      <section id="tab-cycle" class="tab-pane space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Calendrier Mensuel -->
+          <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-card border border-goldLight/60">
+            <div class="flex items-center justify-between mb-4">
+              <button onclick="changeCycleMonth(-1)" class="p-2 rounded-xl bg-cream hover:bg-blush text-xs">◀</button>
+              <h2 id="cycle-month-label" class="font-serif text-xl font-semibold text-cocoa capitalize"></h2>
+              <button onclick="changeCycleMonth(1)" class="p-2 rounded-xl bg-cream hover:bg-blush text-xs">▶</button>
+            </div>
+            <p class="text-[11px] text-cocoaLight text-center mb-3">Clique sur un jour pour marquer / retirer un jour de cycle 🌸</p>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-cocoaLight mb-2">
+              <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+            </div>
+            <div id="cycle-calendar" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <!-- Détails & Compteur de rattrapage -->
+          <div class="space-y-6">
+            <div class="bg-white rounded-3xl p-5 shadow-card border border-blush space-y-3">
+              <h3 class="font-serif text-lg font-semibold text-cocoa">Suivi du cycle</h3>
+              <div>
+                <label class="text-[11px] text-cocoaLight font-medium">Intensité du flux</label>
+                <select id="cycle-flow" onchange="saveCycleInfo()" class="w-full mt-1 px-3 py-2 rounded-xl bg-cream border border-blush text-xs">
+                  <option value="Léger">Léger</option>
+                  <option value="Moyen">Moyen</option>
+                  <option value="Abondant">Abondant</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] text-cocoaLight font-medium">Symptômes fréquents</label>
+                <div id="cycle-symptoms" class="flex flex-wrap gap-1.5 mt-1"></div>
+              </div>
+              <div>
+                <label class="text-[11px] text-cocoaLight font-medium">Notes liées au cycle</label>
+                <textarea id="cycle-notes" oninput="saveCycleInfo()" rows="3" placeholder="Fatigue, douleurs, humeur..." class="w-full mt-1 p-3 rounded-xl bg-cream border border-blush text-xs resize-none focus:outline-none focus:border-gold"></textarea>
+              </div>
+            </div>
+
+            <!-- Compteur de jours à rattraper -->
+            <div class="bg-gradient-to-br from-blush to-white rounded-3xl p-5 shadow-card border border-goldLight/60 text-center">
+              <h3 class="font-serif text-base font-semibold text-cocoa mb-2">Jours de jeûne à rattraper</h3>
+              <div class="flex items-center justify-center gap-4 my-2">
+                <button onclick="updateMakeupDays(-1)" class="w-9 h-9 rounded-xl bg-white border border-blush text-cocoa font-bold hover:bg-cream">-</button>
+                <span id="makeup-days" class="font-serif text-3xl font-semibold text-blushDeep w-10">0</span>
+                <button onclick="updateMakeupDays(1)" class="w-9 h-9 rounded-xl bg-white border border-blush text-cocoa font-bold hover:bg-cream">+</button>
+              </div>
+              <p class="text-[10px] text-cocoaLight">Compteur optionnel (Ramadan)</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 8. CALENDRIER RAMADAN 2027            -->
+      <!-- ===================================== -->
+      <section id="tab-ramadan" class="tab-pane space-y-6">
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/60">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-serif text-2xl font-semibold text-cocoa flex items-center gap-2"><span>🌙</span> Calendrier Ramadan 2027</h2>
+              <p class="text-xs text-cocoaLight">Coche chaque adoration accomplie au fil des 30 jours bénis.</p>
+            </div>
+            <span id="ramadan-pct" class="font-serif text-xl font-semibold text-gold">0%</span>
+          </div>
+          <div class="w-full h-3 bg-cream rounded-full overflow-hidden border border-blush mb-5">
+            <div id="ramadan-bar" class="h-full bg-gradient-to-r from-blushDeep to-gold rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs min-w-[460px]">
+              <thead>
+                <tr class="text-[11px] uppercase text-cocoaLight border-b border-blush">
+                  <th class="py-2 pr-3">Jour</th>
+                  <th class="py-2 px-2 text-center">Jeûne</th>
+                  <th class="py-2 px-2 text-center">Tarawih</th>
+                  <th class="py-2 px-2 text-center">Coran</th>
+                  <th class="py-2 px-2 text-center">Dhikr / Sadaqa</th>
+                </tr>
+              </thead>
+              <tbody id="ramadan-body" class="divide-y divide-blush/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+            <h3 class="font-serif text-lg font-semibold text-cocoa mb-2">🍽️ Idées Iftar & Suhoor</h3>
+            <textarea id="ramadan-meals" oninput="saveRamadanNotes()" rows="4" placeholder="Note tes menus équilibrés et recettes..." class="w-full p-3.5 rounded-2xl bg-cream border border-blush text-xs resize-none focus:outline-none focus:border-gold"></textarea>
+          </div>
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+            <h3 class="font-serif text-lg font-semibold text-cocoa mb-2">✨ Objectifs spirituels du mois</h3>
+            <textarea id="ramadan-goals" oninput="saveRamadanNotes()" rows="4" placeholder="Ex: Terminer le Coran, être régulière sur Tahajjud..." class="w-full p-3.5 rounded-2xl bg-cream border border-blush text-xs resize-none focus:outline-none focus:border-gold"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 9. PLANNING DES REPAS                 -->
+      <!-- ===================================== -->
+      <section id="tab-meals" class="tab-pane space-y-6">
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-goldLight/60">
+          <h2 class="font-serif text-xl font-semibold text-cocoa mb-4 flex items-center gap-2"><span>🥗</span> Menu de la Semaine</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs min-w-[700px]">
+              <thead>
+                <tr class="text-[11px] uppercase text-cocoaLight border-b border-blush">
+                  <th class="py-2 pr-2 w-24">Jour</th>
+                  <th class="py-2 px-1.5">Petit-déjeuner</th>
+                  <th class="py-2 px-1.5">Déjeuner</th>
+                  <th class="py-2 px-1.5">Dîner</th>
+                  <th class="py-2 pl-1.5">Collation</th>
+                </tr>
+              </thead>
+              <tbody id="meals-body" class="divide-y divide-blush/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-card border border-blush">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 class="font-serif text-xl font-semibold text-cocoa flex items-center gap-2"><span>🛒</span> Liste de courses</h2>
+            <button onclick="clearCheckedGroceries()" class="text-xs text-blushDeep hover:text-cocoa underline">Vider les articles cochés</button>
+          </div>
+          <form onsubmit="addGrocery(event)" class="flex gap-2 mb-4">
+            <input id="groc-in" type="text" required placeholder="Ajouter un ingrédient..." class="flex-1 px-4 py-2.5 rounded-xl bg-cream border border-blush text-xs focus:outline-none focus:border-gold">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-cocoa text-white text-xs font-medium hover:bg-blushDeep">+ Ajouter</button>
+          </form>
+          <ul id="groc-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ultimate_girl_planner_2027_full_v1';
+
+    const QUOTES = [
+      "« Certes, après la difficulté vient la facilité. » — Sourate Ash-Sharh (94:6)",
+      "« Prends soin de ton corps comme d’un dépôt précieux, et de ton âme avec constance. »",
+      "« La constance bat la perfection : un petit pas chaque jour change toute une année. »",
+      "« La vraie élégance commence par un bon comportement (Akhlaq) et un cœur apaisé. »"
+    ];
+    const MOODS = [
+      { e: "✨", l: "Radiante" }, { e: "🤍", l: "Apaisée" }, { e: "🥰", l: "Reconnaissante" },
+      { e: "😴", l: "Fatiguée" }, { e: "🌧️", l: "Sensible" }, { e: "🔥", l: "Motivée" }
+    ];
+    const SYMPTOMS = ["Crampes", "Fatigue", "Maux de tête", "Sensibilité", "Ballonnements", "Fringales"];
+    const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+
+    const defaultState = {
+      priorities: [
+        { text: "Accomplir mes 5 prières à l'heure", done: false },
+        { text: "Prendre soin de moi (eau + skincare)", done: false },
+        { text: "Avancer sur mon projet principal", done: false }
+      ],
+      rdvs: [{ id: 1, title: "Rendez-vous bilan 2027", date: "2027-01-12", time: "10:00" }],
+      events: [{ id: 1, title: "Brunch entre copines", date: "2027-01-09" }],
+      prayers: { fard: { Fajr: false, Dhuhr: false, Asr: false, Maghrib: false, Isha: false }, sunnah: { Duha: false, Witr: false } },
+      tasbih: { active: 'SubhanAllah', goal: 33, counts: { SubhanAllah: 0, Alhamdulillah: 0, 'Allahu Akbar': 0, Astaghfirullah: 0 } },
+      quran: { surah: 'Al-Baqara', juz: 1, page: 1 },
+      spNotes: { goal: '', gratitude: '' },
+      routines: {
+        am: [{ t: "Nettoyage doux & hydratation", d: false }, { t: "Protection solaire (SPF)", d: false }],
+        pm: [{ t: "Démaquillage & double nettoyage", d: false }, { t: "Crème de nuit & lecture", d: false }]
+      },
+      water: 0,
+      carePillars: [
+        { t: "Sport / Marche (30 min)", d: false },
+        { t: "Sommeil réparateur (avant 23h)", d: false },
+        { t: "Moment calme sans écran", d: false }
+      ],
+      habits: [
+        { id: 1, name: "Lecture du Coran", days: [false,false,false,false,false,false,false] },
+        { id: 2, name: "Avancer sur mes projets", days: [false,false,false,false,false,false,false] }
+      ],
+      goals: [{ id: 1, title: "Épargne Omra / Voyage", target: 2000, current: 400 }],
+      txs: [{ id: 1, label: "Budget initial", amount: 1200, type: "income" }],
+      notes: { mood: "Apaisée", journal: "", quick: "", wishes: [{ id: 1, text: "Un beau tapis de prière", done: false }] },
+      kids: {
+        list: ["Lina", "Yanis"],
+        rdvs: [],
+        tasks: []
+      },
+      cycle: {
+        year: 2027, month: 0, days: {}, flow: "Moyen", symptoms: [], notes: "", makeup: 0
+      },
+      ramadan: {
+        days: Array.from({ length: 30 }, () => [false, false, false, false]),
+        meals: "", goals: ""
+      },
+      meals: {
+        week: DAYS.map(() => ["", "", "", ""]),
+        groceries: [{ id: 1, text: "Dattes & thé vert", done: false }]
+      }
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (s) return JSON.parse(s);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+    function saveState(toastMsg) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateKPIs();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-3');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-3');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2000);
+    }
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${id}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateKPIs() {
+      const fardDone = Object.values(state.prayers.fard).filter(Boolean).length;
+      document.getElementById('kpi-prayers').textContent = fardDone;
+
+      const totalCells = state.habits.length * 7;
+      const doneCells = state.habits.reduce((a, h) => a + h.days.filter(Boolean).length, 0);
+      document.getElementById('kpi-habits').textContent = totalCells ? Math.round((doneCells / totalCells) * 100) : 0;
+
+      const savings = state.goals.reduce((a, g) => a + (parseFloat(g.current) || 0), 0);
+      document.getElementById('kpi-savings').textContent = savings.toLocaleString('fr-FR');
+    }
+
+    // Export & Reset
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ultimate-girl-planner-2027.json';
+      a.click();
+      showToast('Sauvegarde JSON téléchargée ✦');
+    }
+    function openResetModal() { document.getElementById('reset-modal').classList.replace('hidden', 'flex'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.replace('flex', 'hidden'); }
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(defaultState));
+      closeResetModal();
+      renderAll();
+      showToast('Planner réinitialisé ✨');
+    }
+
+    // 1. DASHBOARD
+    function renderDashboard() {
+      document.getElementById('today-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      document.getElementById('daily-quote').textContent = QUOTES[new Date().getDate() % QUOTES.length];
+
+      document.getElementById('priorities-list').innerHTML = state.priorities.map((p, i) => `
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-cream border border-blush">
+          <input type="checkbox" class="coq-check" ${p.done?'checked':''} onchange="state.priorities[${i}].done=!state.priorities[${i}].done;saveState();renderDashboard();">
+          <span class="text-xs font-serif font-semibold text-gold">0${i+1}</span>
+          <input type="text" value="${esc(p.text)}" oninput="state.priorities[${i}].text=this.value;saveState();" class="flex-1 bg-transparent text-xs sm:text-sm focus:outline-none ${p.done?'line-through text-cocoaLight':'text-cocoa font-medium'}">
+        </div>`).join('');
+
+      document.getElementById('rdv-list').innerHTML = state.rdvs.length ? state.rdvs.map(r => `
+        <li class="flex justify-between items-center p-2.5 rounded-xl bg-cream border border-blush text-xs">
+          <div><p class="font-medium text-cocoa">${esc(r.title)}</p><p class="text-[10px] text-blushDeep">${r.date} • ${r.time}</p></div>
+          <button onclick="state.rdvs=state.rdvs.filter(x=>x.id!==${r.id});saveState();renderDashboard();" class="text-cocoaLight hover:text-rose-600">✕</button>
+        </li>`).join('') : `<li class="text-xs italic text-cocoaLight text-center py-2">Aucun rendez-vous.</li>`;
+
+      document.getElementById('ev-list').innerHTML = state.events.length ? state.events.map(ev => `
+        <li class="flex justify-between items-center p-2.5 rounded-xl bg-blush/40 border border-blush text-xs">
+          <div><p class="font-medium text-cocoa">${esc(ev.title)}</p><p class="text-[10px] text-gold font-medium">${ev.date}</p></div>
+          <button onclick="state.events=state.events.filter(x=>x.id!==${ev.id});saveState();renderDashboard();" class="text-cocoaLight hover:text-rose-600">✕</button>
+        </li>`).join('') : `<li class="text-xs italic text-cocoaLight text-center py-2">Aucune sortie prévue.</li>`;
+    }
+    function addRdv(e) {
+      e.preventDefault();
+      state.rdvs.unshift({ id: Date.now(), title: rdvTitle.value.trim(), date: rdvDate.value, time: rdvTime.value });
+      e.target.reset(); saveState('Rendez-vous ajouté'); renderDashboard();
+    }
+    function addEvent(e) {
+      e.preventDefault();
+      state.events.unshift({ id: Date.now(), title: document.getElementById('ev-title').value.trim(), date: document.getElementById('ev-date').value });
+      e.target.reset(); saveState('Événement ajouté'); renderDashboard();
+    }
+    const rdvTitle = document.getElementById('rdv-title'), rdvDate = document.getElementById('rdv-date'), rdvTime = document.getElementById('rdv-time');
+
+    // 2. SPIRITUAL
+    function renderSpiritual() {
+      document.getElementById('fard-list').innerHTML = Object.keys(state.prayers.fard).map(k => `
+        <label class="flex justify-between items-center p-2.5 rounded-xl bg-cream border border-blush cursor-pointer text-xs font-medium">
+          <span>${k}</span><input type="checkbox" class="coq-check" ${state.prayers.fard[k]?'checked':''} onchange="state.prayers.fard['${k}']=!state.prayers.fard['${k}'];saveState();renderSpiritual();">
+        </label>`).join('');
+      document.getElementById('sunnah-list').innerHTML = Object.keys(state.prayers.sunnah).map(k => `
+        <label class="flex justify-between items-center p-2.5 rounded-xl bg-blush/40 border border-blush cursor-pointer text-xs font-medium">
+          <span>${k}</span><input type="checkbox" class="coq-check" ${state.prayers.sunnah[k]?'checked':''} onchange="state.prayers.sunnah['${k}']=!state.prayers.sunnah['${k}'];saveState();renderSpiritual();">
+        </label>`).join('');
+
+      document.getElementById('dhikr-pills').innerHTML = Object.keys(state.tasbih.counts).map(d => `
+        <button onclick="state.tasbih.active='${d}';saveState();renderSpiritual();" class="px-2.5 py-1 rounded-full text-[11px] font-medium border ${state.tasbih.active===d?'bg-blush border-goldLight text-cocoa':'bg-cream border-blush text-cocoaLight'}">${d}</button>`).join('');
+      document.getElementById('tasbih-count').textContent = state.tasbih.counts[state.tasbih.active];
+      document.getElementById('tasbih-goal').textContent = state.tasbih.goal;
+      document.getElementById('tasbih-label').textContent = state.tasbih.active;
+      document.getElementById('tg-33').className = `px-2.5 py-1 rounded-lg font-semibold ${state.tasbih.goal===33?'bg-blush text-cocoa':'text-cocoaLight'}`;
+      document.getElementById('tg-100').className = `px-2.5 py-1 rounded-lg font-semibold ${state.tasbih.goal===100?'bg-blush text-cocoa':'text-cocoaLight'}`;
+
+      document.getElementById('q-surah').value = state.quran.surah;
+      document.getElementById('q-juz').value = state.quran.juz;
+      document.getElementById('q-page').value = state.quran.page;
+      const pct = Math.min(100, Math.round(((state.quran.page || 0) / 604) * 100));
+      document.getElementById('q-pct').textContent = pct + '%';
+      document.getElementById('q-bar').style.width = pct + '%';
+
+      document.getElementById('sp-goal').value = state.spNotes.goal;
+      document.getElementById('sp-gratitude').value = state.spNotes.gratitude;
+    }
+    function setTasbihGoal(g) { state.tasbih.goal = g; saveState(); renderSpiritual(); }
+    function incTasbih() {
+      const a = state.tasbih.active;
+      state.tasbih.counts[a]++;
+      if (state.tasbih.counts[a] === state.tasbih.goal) showToast(`MashaAllah ! Objectif ${state.tasbih.goal} atteint ✨`);
+      saveState(); renderSpiritual();
+    }
+    function resetTasbih() { state.tasbih.counts[state.tasbih.active] = 0; saveState(); renderSpiritual(); }
+    function saveQuran() {
+      state.quran = { surah: document.getElementById('q-surah').value, juz: document.getElementById('q-juz').value, page: parseInt(document.getElementById('q-page').value) || 0 };
+      saveState(); renderSpiritual();
+    }
+    function saveSpiritualNotes() {
+      state.spNotes = { goal: document.getElementById('sp-goal').value, gratitude: document.getElementById('sp-gratitude').value };
+      saveState();
+    }
+
+    // 3. GLOW UP
+    function renderGlowUp() {
+      document.getElementById('routine-am').innerHTML = state.routines.am.map((r, i) => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-cream border border-blush cursor-pointer text-xs">
+          <input type="checkbox" class="coq-check" ${r.d?'checked':''} onchange="state.routines.am[${i}].d=!state.routines.am[${i}].d;saveState();renderGlowUp();">
+          <span class="${r.d?'line-through text-cocoaLight':'text-cocoa font-medium'}">${esc(r.t)}</span>
+        </label>`).join('');
+      document.getElementById('routine-pm').innerHTML = state.routines.pm.map((r, i) => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-blush/40 border border-blush cursor-pointer text-xs">
+          <input type="checkbox" class="coq-check" ${r.d?'checked':''} onchange="state.routines.pm[${i}].d=!state.routines.pm[${i}].d;saveState();renderGlowUp();">
+          <span class="${r.d?'line-through text-cocoaLight':'text-cocoa font-medium'}">${esc(r.t)}</span>
+        </label>`).join('');
+
+      document.getElementById('water-label').textContent = `${state.water} / 8 (${(state.water*0.25).toFixed(2)}L)`;
+      document.getElementById('water-grid').innerHTML = Array.from({ length: 8 }, (_, i) => `
+        <button onclick="state.water=(state.water===${i+1}?${i}:${i+1});saveState();renderGlowUp();" class="h-8 rounded-lg border text-xs ${i<state.water?'bg-blush border-blushDeep':'bg-white border-blush opacity-40'}">💧</button>`).join('');
+
+      document.getElementById('care-pillars').innerHTML = state.carePillars.map((c, i) => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-cream border border-blush cursor-pointer text-xs">
+          <input type="checkbox" class="coq-check" ${c.d?'checked':''} onchange="state.carePillars[${i}].d=!state.carePillars[${i}].d;saveState();renderGlowUp();">
+          <span class="${c.d?'line-through text-cocoaLight':'text-cocoa font-medium'}">${esc(c.t)}</span>
+        </label>`).join('');
+
+      document.getElementById('habits-body').innerHTML = state.habits.map(h => `
+        <tr class="text-xs">
+          <td class="py-2.5 pr-3 font-medium text-cocoa">${esc(h.name)}</td>
+          ${h.days.map((d, di) => `<td class="py-2 px-1 text-center"><button onclick="toggleHabit(${h.id},${di})" class="w-6 h-6 rounded-md border text-[10px] font-bold ${d?'bg-blushDeep border-blushDeep text-white':'bg-cream border-blush text-transparent'}">✓</button></td>`).join('')}
+          <td class="py-2 text-right"><button onclick="state.habits=state.habits.filter(x=>x.id!==${h.id});saveState();renderGlowUp();" class="text-cocoaLight hover:text-rose-600">✕</button></td>
+        </tr>`).join('');
+    }
+    function addHabit(e) {
+      e.preventDefault();
+      state.habits.push({ id: Date.now(), name: document.getElementById('habit-in').value.trim(), days: [false,false,false,false,false,false,false] });
+      e.target.reset(); saveState('Habitude ajoutée'); renderGlowUp();
+    }
+    function toggleHabit(id, di) { const h = state.habits.find(x => x.id === id); if (h) { h.days[di] = !h.days[di]; saveState(); renderGlowUp(); } }
+
+    // 4. FINANCES
+    function renderFinances() {
+      document.getElementById('goals-grid').innerHTML = state.goals.map(g => {
+        const pct = Math.min(100, Math.round(((g.current || 0) / (g.target || 1)) * 100));
+        return `
+        <div class="p-4 rounded-2xl bg-cream border border-blush space-y-2.5">
+          <div class="flex justify-between items-start">
+            <div><h3 class="font-medium text-sm text-cocoa">${esc(g.title)}</h3><p class="text-[11px] text-cocoaLight">Cible: ${g.target} €</p></div>
+            <button onclick="state.goals=state.goals.filter(x=>x.id!==${g.id});saveState();renderFinances();" class="text-xs text-cocoaLight hover:text-rose-600">✕</button>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-blush">
+            <div class="h-full bg-gradient-to-r from-blushDeep to-gold rounded-full" style="width:${pct}%"></div>
+          </div>
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-semibold text-gold">${pct}%</span>
+            <div class="flex items-center gap-1"><span class="text-cocoaLight">Actuel:</span><input type="number" min="0" value="${g.current}" onchange="updGoal(${g.id},this.value)" class="w-20 px-2 py-1 rounded-lg bg-white border border-blush text-right">€</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      let inc = 0, out = 0;
+      state.txs.forEach(t => t.type === 'income' ? inc += t.amount : out += t.amount);
+      document.getElementById('fin-in').textContent = inc.toFixed(0) + '€';
+      document.getElementById('fin-out').textContent = out.toFixed(0) + '€';
+      document.getElementById('fin-bal').textContent = (inc - out).toFixed(0) + '€';
+
+      document.getElementById('tx-body').innerHTML = state.txs.map(t => `
+        <tr>
+          <td class="py-2.5 font-medium text-cocoa">${esc(t.label)}</td>
+          <td class="py-2.5 text-right font-semibold ${t.type==='income'?'text-emerald-700':'text-rose-700'}">${t.type==='income'?'+':'-'}${t.amount} €</td>
+          <td class="py-2.5 pl-3 text-right w-8"><button onclick="state.txs=state.txs.filter(x=>x.id!==${t.id});saveState();renderFinances();" class="text-cocoaLight hover:text-rose-600">✕</button></td>
+        </tr>`).join('');
+    }
+    function addGoal(e) {
+      e.preventDefault();
+      state.goals.push({ id: Date.now(), title: document.getElementById('g-title').value.trim(), target: parseFloat(document.getElementById('g-target').value), current: 0 });
+      e.target.reset(); saveState('Objectif ajouté'); renderFinances();
+    }
+    function updGoal(id, val) { const g = state.goals.find(x => x.id === id); if (g) { g.current = Math.max(0, parseFloat(val) || 0); saveState(); renderFinances(); } }
+    function addTx(e) {
+      e.preventDefault();
+      state.txs.unshift({ id: Date.now(), label: document.getElementById('tx-label').value.trim(), amount: parseFloat(document.getElementById('tx-amount').value), type: document.getElementById('tx-type').value });
+      e.target.reset(); saveState('Opération ajoutée'); renderFinances();
+    }
+
+    // 5. NOTES, HUMEURS & ENVIES
+    function renderNotes() {
+      document.getElementById('mood-grid').innerHTML = MOODS.map(m => `
+        <button onclick="state.notes.mood='${m.l}';saveState('Humeur enregistrée');renderNotes();" class="p-3 rounded-2xl border text-center transition-all ${state.notes.mood===m.l?'bg-blush border-gold shadow-sm':'bg-cream border-blush hover:border-goldLight'}">
+          <div class="text-xl mb-1">${m.e}</div>
+          <div class="text-[11px] font-medium text-cocoa">${m.l}</div>
+        </button>`).join('');
+      document.getElementById('journal-text').value = state.notes.journal;
+      document.getElementById('quick-notes').value = state.notes.quick;
+      document.getElementById('wish-list').innerHTML = state.notes.wishes.map(w => `
+        <li class="flex items-center justify-between p-3 rounded-2xl bg-cream border border-blush text-xs">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+            <input type="checkbox" class="coq-check" ${w.done?'checked':''} onchange="toggleWish(${w.id})">
+            <span class="${w.done?'line-through text-cocoaLight':'text-cocoa font-medium'}">${esc(w.text)}</span>
+          </label>
+          <button onclick="state.notes.wishes=state.notes.wishes.filter(x=>x.id!==${w.id});saveState();renderNotes();" class="text-cocoaLight hover:text-rose-600 ml-2">✕</button>
+        </li>`).join('');
+    }
+    function saveNotes() {
+      state.notes.journal = document.getElementById('journal-text').value;
+      state.notes.quick = document.getElementById('quick-notes').value;
+      saveState();
+    }
+    function addWish(e) {
+      e.preventDefault();
+      state.notes.wishes.unshift({ id: Date.now(), text: document.getElementById('wish-in').value.trim(), done: false });
+      e.target.reset(); saveState('Envie ajoutée ✨'); renderNotes();
+    }
+    function toggleWish(id) { const w = state.notes.wishes.find(x => x.id === id); if (w) { w.done = !w.done; saveState(); renderNotes(); } }
+
+    // 6. ESPACE ENFANTS
+    function renderKids() {
+      document.getElementById('kids-pills').innerHTML = state.kids.list.map((k, i) => `
+        <span class="px-3.5 py-1.5 rounded-full bg-blush border border-goldLight/60 text-xs font-medium text-cocoa flex items-center gap-2">
+          ${esc(k)} <button onclick="state.kids.list.splice(${i},1);saveState();renderKids();" class="text-cocoaLight hover:text-rose-600 text-[10px]">✕</button>
+        </span>`).join('');
+      const opts = state.kids.list.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('') || `<option value="Enfant">Enfant</option>`;
+      document.getElementById('kr-kid').innerHTML = opts;
+      document.getElementById('kt-kid').innerHTML = opts;
+
+      document.getElementById('kid-rdv-list').innerHTML = state.kids.rdvs.length ? state.kids.rdvs.map(r => `
+        <li class="flex justify-between items-center p-2.5 rounded-xl bg-cream border border-blush text-xs">
+          <div><span class="text-[10px] bg-blush px-2 py-0.5 rounded-full font-semibold text-cocoa mr-1">${esc(r.kid)}</span><span class="font-medium">${esc(r.title)}</span><p class="text-[10px] text-cocoaLight mt-0.5">${r.date} • ${r.time}</p></div>
+          <button onclick="state.kids.rdvs=state.kids.rdvs.filter(x=>x.id!==${r.id});saveState();renderKids();" class="text-cocoaLight hover:text-rose-600">✕</button>
+        </li>`).join('') : `<li class="text-xs italic text-cocoaLight text-center py-2">Aucun rendez-vous enfant.</li>`;
+
+      document.getElementById('kid-task-list').innerHTML = state.kids.tasks.length ? state.kids.tasks.map(t => `
+        <li class="flex justify-between items-center p-2.5 rounded-xl bg-cream border border-blush text-xs">
+          <label class="flex items-center gap-2 cursor-pointer flex-1">
+            <input type="checkbox" class="coq-check" ${t.done?'checked':''} onchange="toggleKidTask(${t.id})">
+            <span class="text-[10px] bg-blush px-2 py-0.5 rounded-full font-semibold text-cocoa">${esc(t.kid)}</span>
+            <span class="${t.done?'line-through text-cocoaLight':'font-medium text-cocoa'}">${esc(t.title)}</span>
+          </label>
+          <button onclick="state.kids.tasks=state.kids.tasks.filter(x=>x.id!==${t.id});saveState();renderKids();" class="text-cocoaLight hover:text-rose-600">✕</button>
+        </li>`).join('') : `<li class="text-xs italic text-cocoaLight text-center py-2">Aucune tâche en cours.</li>`;
+    }
+    function addKid(e) { e.preventDefault(); state.kids.list.push(document.getElementById('kid-name').value.trim()); e.target.reset(); saveState('Profil ajouté'); renderKids(); }
+    function addKidRdv(e) {
+      e.preventDefault();
+      state.kids.rdvs.unshift({ id: Date.now(), kid: document.getElementById('kr-kid').value, title: document.getElementById('kr-title').value.trim(), date: document.getElementById('kr-date').value, time: document.getElementById('kr-time').value });
+      e.target.reset(); saveState('RDV enfant ajouté'); renderKids();
+    }
+    function addKidTask(e) {
+      e.preventDefault();
+      state.kids.tasks.unshift({ id: Date.now(), kid: document.getElementById('kt-kid').value, title: document.getElementById('kt-title').value.trim(), done: false });
+      e.target.reset(); saveState('Tâche ajoutée'); renderKids();
+    }
+    function toggleKidTask(id) { const t = state.kids.tasks.find(x => x.id === id); if (t) { t.done = !t.done; saveState(); renderKids(); } }
+
+    // 7. CALENDRIER DES MENSTRUES
+    function renderCycle() {
+      const y = state.cycle.year, m = state.cycle.month;
+      document.getElementById('cycle-month-label').textContent = new Date(y, m, 1).toLocaleDateString('fr-FR', { month:'long', year:'numeric' });
+      const firstDay = (new Date(y, m, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${y}-${m+1}-${d}`;
+        const active = !!state.cycle.days[key];
+        html += `<button onclick="toggleCycleDay('${key}')" class="h-10 rounded-xl border text-xs font-medium transition-all ${active?'bg-blushDeep border-blushDeep text-white shadow-sm':'bg-cream border-blush text-cocoa hover:border-gold'}">${d}</button>`;
+      }
+      document.getElementById('cycle-calendar').innerHTML = html;
+      document.getElementById('cycle-flow').value = state.cycle.flow;
+      document.getElementById('cycle-notes').value = state.cycle.notes;
+      document.getElementById('makeup-days').textContent = state.cycle.makeup;
+      document.getElementById('cycle-symptoms').innerHTML = SYMPTOMS.map(s => {
+        const on = state.cycle.symptoms.includes(s);
+        return `<button onclick="toggleSymptom('${s}')" class="px-2.5 py-1 rounded-full text-[11px] border ${on?'bg-blush border-blushDeep text-cocoa font-medium':'bg-cream border-blush text-cocoaLight'}">${s}</button>`;
+      }).join('');
+    }
+    function changeCycleMonth(dir) {
+      let m = state.cycle.month + dir, y = state.cycle.year;
+      if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+      state.cycle.month = m; state.cycle.year = y; saveState(); renderCycle();
+    }
+    function toggleCycleDay(key) { state.cycle.days[key] = !state.cycle.days[key]; saveState(); renderCycle(); }
+    function toggleSymptom(s) {
+      const idx = state.cycle.symptoms.indexOf(s);
+      if (idx > -1) state.cycle.symptoms.splice(idx, 1); else state.cycle.symptoms.push(s);
+      saveState(); renderCycle();
+    }
+    function saveCycleInfo() { state.cycle.flow = document.getElementById('cycle-flow').value; state.cycle.notes = document.getElementById('cycle-notes').value; saveState(); }
+    function updateMakeupDays(delta) { state.cycle.makeup = Math.max(0, state.cycle.makeup + delta); saveState(); renderCycle(); }
+
+    // 8. RAMADAN 2027
+    function renderRamadan() {
+      let done = 0;
+      document.getElementById('ramadan-body').innerHTML = state.ramadan.days.map((row, di) => {
+        done += row.filter(Boolean).length;
+        return `
+        <tr>
+          <td class="py-2 pr-3 font-medium text-cocoa">Jour ${di+1}</td>
+          ${row.map((val, ci) => `<td class="py-2 px-2 text-center"><input type="checkbox" class="coq-check" ${val?'checked':''} onchange="state.ramadan.days[${di}][${ci}]=!state.ramadan.days[${di}][${ci}];saveState();renderRamadan();"></td>`).join('')}
+        </tr>`;
+      }).join('');
+      const pct = Math.round((done / (30 * 4)) * 100);
+      document.getElementById('ramadan-pct').textContent = pct + '%';
+      document.getElementById('ramadan-bar').style.width = pct + '%';
+      document.getElementById('ramadan-meals').value = state.ramadan.meals;
+      document.getElementById('ramadan-goals').value = state.ramadan.goals;
+    }
+    function saveRamadanNotes() {
+      state.ramadan.meals = document.getElementById('ramadan-meals').value;
+      state.ramadan.goals = document.getElementById('ramadan-goals').value;
+      saveState();
+    }
+
+    // 9. REPAS & COURSES
+    function renderMeals() {
+      document.getElementById('meals-body').innerHTML = DAYS.map((day, di) => `
+        <tr>
+          <td class="py-2 pr-2 font-medium text-cocoa">${day}</td>
+          ${[0,1,2,3].map(ci => `
+            <td class="py-1.5 px-1">
+              <input type="text" value="${esc(state.meals.week[di][ci])}" oninput="state.meals.week[${di}][${ci}]=this.value;saveState();" placeholder="..." class="w-full px-2.5 py-2 rounded-xl bg-cream border border-blush text-[11px] focus:outline-none focus:border-gold">
+            </td>`).join('')}
+        </tr>`).join('');
+
+      document.getElementById('groc-list').innerHTML = state.meals.groceries.map(g => `
+        <li class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-blush text-xs">
+          <label class="flex items-center gap-2 cursor-pointer flex-1">
+            <input type="checkbox" class="coq-check" ${g.done?'checked':''} onchange="toggleGroc(${g.id})">
+            <span class="${g.done?'line-through text-cocoaLight':'text-cocoa font-medium'}">${esc(g.text)}</span>
+          </label>
+          <button onclick="state.meals.groceries=state.meals.groceries.filter(x=>x.id!==${g.id});saveState();renderMeals();" class="text-cocoaLight hover:text-rose-600 ml-1">✕</button>
+        </li>`).join('');
+    }
+    function addGrocery(e) {
+      e.preventDefault();
+      state.meals.groceries.push({ id: Date.now(), text: document.getElementById('groc-in').value.trim(), done: false });
+      e.target.reset(); saveState('Article ajouté'); renderMeals();
+    }
+    function toggleGroc(id) { const g = state.meals.groceries.find(x => x.id === id); if (g) { g.done = !g.done; saveState(); renderMeals(); } }
+    function clearCheckedGroceries() { state.meals.groceries = state.meals.groceries.filter(g => !g.done); saveState('Liste nettoyée'); renderMeals(); }
+
+    function renderAll() {
+      renderDashboard(); renderSpiritual(); renderGlowUp(); renderFinances();
+      renderNotes(); renderKids(); renderCycle(); renderRamadan(); renderMeals();
+      updateKPIs();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
